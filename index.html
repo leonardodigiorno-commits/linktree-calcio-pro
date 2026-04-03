@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Linktree Calcio Pro</title>
+
+<style>
+body{
+  font-family:Arial;
+  margin:0;
+  color:white;
+  text-align:center;
+  background:linear-gradient(-45deg,#0f2027,#203a43,#2c5364,#000428);
+  background-size:400% 400%;
+  animation:bg 12s ease infinite;
+}
+@keyframes bg{
+  0%{background-position:0% 50%}
+  50%{background-position:100% 50%}
+  100%{background-position:0% 50%}
+}
+
+h1{margin:20px 0;font-size:26px}
+
+.wrapper{
+  max-width:460px;
+  margin:20px auto 40px;
+  padding:20px 10px;
+  border-radius:25px;
+  backdrop-filter: blur(14px);
+  background:rgba(255,255,255,0.07);
+  box-shadow:0 0 30px rgba(0,255,255,.15);
+}
+
+#teams{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:16px;
+  padding:10px;
+}
+
+.team{
+  backdrop-filter: blur(10px);
+  background:rgba(255,255,255,0.08);
+  border-radius:18px;
+  padding:15px;
+  cursor:pointer;
+  transition:.3s;
+  box-shadow:0 0 15px rgba(0,255,255,.15);
+}
+.team:hover{transform:scale(1.08);box-shadow:0 0 25px cyan}
+.team img{width:60px}
+.team h2{font-size:15px;margin-top:8px}
+
+/* OVERLAY STADIO */
+.fullscreen{
+  position:fixed;
+  inset:0;
+  background-size:cover;
+  background-position:center;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  animation:fade .4s;
+}
+.fullscreen::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  backdrop-filter: blur(12px) brightness(.45);
+  background:linear-gradient(180deg,rgba(0,0,0,.3),rgba(0,0,0,.85));
+}
+
+.close{
+  position:absolute;
+  top:15px;
+  right:20px;
+  font-size:28px;
+  cursor:pointer;
+  z-index:2;
+}
+
+.overlayContent{
+  position:relative;
+  z-index:2;
+}
+
+.overlayContent img{width:120px}
+
+.icons{
+  display:grid;
+  grid-template-columns:repeat(3,70px);
+  gap:18px;
+  margin-top:20px;
+}
+.icons img{
+  width:40px;
+  filter:drop-shadow(0 0 6px cyan);
+  transition:.25s;
+}
+.icons img:hover{transform:scale(1.2)}
+</style>
+</head>
+
+<body>
+<h1>Top Clubs</h1>
+<audio id="clickSound" src="https://www.soundjay.com/buttons/sounds/button-16.mp3"></audio>
+
+<div class="wrapper"><div id="teams"></div></div>
+
+<script>
+const data=[
+{name:"Milan",
+logo:"https://upload.wikimedia.org/wikipedia/commons/d/d0/Logo_of_AC_Milan.svg",
+ig:"https://instagram.com/acmilan",yt:"https://youtube.com/@acmilan",tt:"https://tiktok.com/@acmilan",sp:"#",web:"https://acmilan.com",shop:"https://store.acmilan.com"},
+
+{name:"Inter",
+logo:"https://upload.wikimedia.org/wikipedia/commons/0/05/FC_Internazionale_Milano_2021.svg",
+ig:"https://instagram.com/inter",yt:"https://youtube.com/@inter",tt:"https://tiktok.com/@inter",sp:"#",web:"https://inter.it",shop:"https://store.inter.it"},
+
+{name:"Juventus",
+logo:"https://upload.wikimedia.org/wikipedia/commons/5/51/Juventus_FC_2017_logo.png",
+ig:"https://instagram.com/juventus",yt:"https://youtube.com/@juventus",tt:"https://tiktok.com/@juventus",sp:"#",web:"https://juventus.com",shop:"https://store.juventus.com"},
+
+{name:"Barcelona",
+logo:"https://upload.wikimedia.org/wikipedia/en/4/47/FC_Barcelona_%28crest%29.svg",
+ig:"https://instagram.com/fcbarcelona",yt:"https://youtube.com/@fcbarcelona",tt:"https://tiktok.com/@fcbarcelona",sp:"#",web:"https://fcbarcelona.com",shop:"https://store.fcbarcelona.com"},
+
+{name:"Real Madrid",
+logo:"https://upload.wikimedia.org/wikipedia/en/5/56/Real_Madrid_CF.svg",
+ig:"https://instagram.com/realmadrid",yt:"https://youtube.com/@realmadrid",tt:"https://tiktok.com/@realmadrid",sp:"#",web:"https://realmadrid.com",shop:"https://shop.realmadrid.com"},
+
+{name:"Man City",
+logo:"https://upload.wikimedia.org/wikipedia/en/e/eb/Manchester_City_FC_badge.svg",
+ig:"https://instagram.com/mancity",yt:"https://youtube.com/@mancity",tt:"https://tiktok.com/@mancity",sp:"#",web:"https://mancity.com",shop:"https://shop.mancity.com"},
+
+{name:"Liverpool",
+logo:"https://upload.wikimedia.org/wikipedia/en/0/0c/Liverpool_FC.svg",
+ig:"https://instagram.com/liverpoolfc",yt:"https://youtube.com/@liverpoolfc",tt:"https://tiktok.com/@liverpoolfc",sp:"#",web:"https://liverpoolfc.com",shop:"https://store.liverpoolfc.com"},
+
+{name:"Bayern Monaco",
+logo:"https://upload.wikimedia.org/wikipedia/commons/thumb/8/8d/FC_Bayern_M%C3%BCnchen_logo_%282024%29.svg/1280px-FC_Bayern_M%C3%BCnchen_logo_%282024%29.svg.png",
+ig:"https://instagram.com/fcbayern",yt:"https://youtube.com/@fcbayern",tt:"https://tiktok.com/@fcbayern",sp:"#",web:"https://fcbayern.com",shop:"https://fcbayern.com/shop"},
+
+{name:"PSG",
+logo:"https://upload.wikimedia.org/wikipedia/en/a/a7/Paris_Saint-Germain_F.C..svg",
+ig:"https://instagram.com/psg",yt:"https://youtube.com/@psg",tt:"https://tiktok.com/@psg",sp:"#",web:"https://psg.fr",shop:"https://store.psg.fr"}
+];
+
+let currentIndex=0,startX=0;
+
+function render(){
+ const c=document.getElementById("teams");
+ data.forEach((t,i)=>{
+  c.innerHTML+=`<div class='team' onclick='openCard(${i})'>
+  <img src='${t.logo}'><h2>${t.name}</h2></div>`;
+ });
+}
+
+function openCard(i){
+ const t=data[i];
+ const overlay=document.createElement("div");
+ overlay.className="fullscreen";
+ overlay.style.backgroundImage=`url(${t.stadium})`;
+ overlay.innerHTML=`
+ <div class='close' onclick='this.parentElement.remove()'>✖</div>
+ <div class='overlayContent'>
+ <img src='${t.logo}'><h2>${t.name}</h2>
+ <div class='icons'>
+   <a href='${t.ig}' target='_blank'><img src='https://cdn-icons-png.flaticon.com/512/2111/2111463.png'></a>
+   <a href='${t.yt}' target='_blank'><img src='https://cdn-icons-png.flaticon.com/512/1384/1384060.png'></a>
+   <a href='${t.tt}' target='_blank'><img src='https://cdn-icons-png.flaticon.com/512/3046/3046126.png'></a>
+   <a href='${t.web}' target='_blank'><img src='https://cdn-icons-png.flaticon.com/512/1006/1006771.png'></a>
+   <a href='${t.shop}' target='_blank'><img src='https://cdn-icons-png.flaticon.com/512/3081/3081559.png'></a>
+ </div></div>`;
+ document.body.appendChild(overlay);
+}
+render();
+</script>
+</body>
+</html>
